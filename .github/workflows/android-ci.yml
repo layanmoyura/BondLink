@@ -29,13 +29,34 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure Maven Central mirror to avoid runner 429 rate limits
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat <<'EOF' > "$HOME/.gradle/init.d/ci-maven-mirror.gradle"
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  maven {
+                      name = 'GoogleMavenCentralMirror'
+                      url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                  }
+              }
+              settings.dependencyResolutionManagement.repositories {
+                  maven {
+                      name = 'GoogleMavenCentralMirror'
+                      url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                  }
+              }
+          }
+          EOF
 
       - name: Ensure Android SDK Platform 35 & Build-Tools 35.0.0
         shell: bash
