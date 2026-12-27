@@ -34,6 +34,7 @@ class ConnectivityMonitor(
     private var isStarted = false
     private var currentPolicy = initialPolicy
     private var reducer = ConnectivityStateReducer(initialPolicy)
+    private val networksById = LinkedHashMap<String, Network>()
 
     private val _state = MutableStateFlow(reducer.snapshot())
     val state: StateFlow<ConnectivitySnapshot> = _state.asStateFlow()
@@ -70,6 +71,7 @@ class ConnectivityMonitor(
             val now = System.currentTimeMillis()
             synchronized(lock) {
                 if (!isStarted) return
+                networksById[id] = network
                 val isDefault = _state.value.defaultNetworkId == id
                 val path = NetworkCapabilitiesMapper.toNetworkPath(
                     networkId = id,
@@ -85,6 +87,7 @@ class ConnectivityMonitor(
             val id = network.networkIdString()
             synchronized(lock) {
                 if (!isStarted) return
+                networksById.remove(id)
                 _state.value = reducer.onPathLost(id)
             }
         }
@@ -125,9 +128,14 @@ class ConnectivityMonitor(
             isStarted = false
             safeUnregister(defaultNetworkCallback)
             safeUnregister(allNetworksCallback)
+            networksById.clear()
             reducer = ConnectivityStateReducer(currentPolicy)
             _state.value = reducer.snapshot()
         }
+    }
+
+    fun networkForId(networkId: String): Network? = synchronized(lock) {
+        networksById[networkId]
     }
 
     fun updatePolicy(policy: PathPolicy) {
@@ -140,6 +148,7 @@ class ConnectivityMonitor(
     private fun seedCurrentDefaultNetwork() {
         val activeNetwork = connectivityManager.activeNetwork ?: return
         val id = activeNetwork.networkIdString()
+        networksById[id] = activeNetwork
         _state.value = reducer.onDefaultNetworkChanged(id)
         val caps = connectivityManager.getNetworkCapabilities(activeNetwork) ?: return
         val path = NetworkCapabilitiesMapper.toNetworkPath(

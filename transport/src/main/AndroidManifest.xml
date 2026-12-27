@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required ONLY for user-configured BondLink gateway UDP echo probes. -->
+    <!-- No probes are ever sent when gateway host is blank or probing is disabled. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

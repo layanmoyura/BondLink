@@ -1,20 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">BondLink</string>
-    <string name="stage_badge">Stage 1 • Monitor Only</string>
-    <string name="disclosure_title">Before you connect (not active yet)</string>
-    <string name="disclosure_body">BondLink discovers available Wi-Fi and cellular networks using Android ConnectivityManager. No VPN tunnel, encryption, failover socket, or multipath bonding is active in this build. Android does not automatically combine Wi-Fi and cellular bandwidth.</string>
-    <string name="cellular_policy_title">Allow cellular data</string>
-    <string name="cellular_policy_off">Disabled (default). Mobile data paths will not be selected by BondLink policy.</string>
-    <string name="cellular_policy_on">Enabled by user. Mobile data may be selected in policy preview and later failover/tunnel stages.</string>
-    <string name="mode_section_title">Policy mode (preview)</string>
-    <string name="mode_wifi_only">Wi-Fi only</string>
-    <string name="mode_smart_failover">Smart failover</string>
-    <string name="mode_cellular_only">Cellular only</string>
-    <string name="selection_section_title">Selected path (policy preview)</string>
-    <string name="selection_disclaimer">Preview only — normal device traffic is NOT routed through BondLink.</string>
-    <string name="selection_none">None</string>
-    <string name="networks_section_title">Discovered networks</string>
-    <string name="networks_empty">No internet-capable networks reported yet.</string>
-    <string name="passive_cellular_note">Note: When Wi-Fi is validated, Android (8–15) may suspend idle mobile data until an app explicitly requests it. BondLink Stage 1 uses passive discovery only to avoid unnecessary battery or data use.</string>
 </resources>

@@ -76,7 +76,7 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew :core:test :connectivity:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace
+          ./gradlew :core:test :connectivity:testDebugUnitTest :vpn:testDebugUnitTest :transport:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace
 
       - name: Generate APK checksum & job summary
         shell: bash
@@ -87,7 +87,7 @@ jobs:
           {
             echo "### BondLink Debug APK Ready"
             echo ""
-            echo "> **Notice:** Development debug build (Stage 1 connectivity monitor only — **not** a working VPN or bonding tool yet)."
+            echo "> **Notice:** Pre-cloud development debug build (connectivity monitor, test TUN lifecycle with **no default route**, UDP echo probe client & 4-tab UI — **not** an encrypted VPN or bonding tool yet)."
             echo ""
             echo "| Field | Value |"
             echo "| --- | --- |"
@@ -117,13 +117,57 @@ jobs:
           name: test-reports
           path: |
             core/build/reports/tests/**
+            transport/build/reports/tests/**
             app/build/reports/tests/**
           if-no-files-found: ignore
           retention-days: 14
 
+  rust-gateway:
+    name: Test & build Linux echo gateway
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Rust unit tests & release build
+        working-directory: gateway
+        shell: bash
+        run: |
+          cargo test
+          cargo build --release
+
+      - name: Write gateway checksum summary
+        working-directory: gateway
+        shell: bash
+        run: |
+          BIN="target/release/bondlink-gateway"
+          SIZE="$(du -h "$BIN" | cut -f1)"
+          SHA256="$(sha256sum "$BIN" | awk '{print $1}')"
+          {
+            echo "### BondLink Echo Gateway Binary Ready (Linux x86_64)"
+            echo ""
+            echo "> **Scope:** Stage 4a UDP echo/health probe responder only (no TUN forwarding or payload encryption)."
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Artifact | \`bondlink-gateway-linux-x86_64\` |"
+            echo "| Size | \`$SIZE\` |"
+            echo "| SHA-256 | \`$SHA256\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Linux gateway binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bondlink-gateway-linux-x86_64
+          path: gateway/target/release/bondlink-gateway
+          if-no-files-found: error
+          retention-days: 30
+
   release-tag:
-    name: Publish debug APK to GitHub Release
-    needs: build-and-test
+    name: Publish debug APK & gateway binary to GitHub Release
+    needs: [build-and-test, rust-gateway]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -136,6 +180,12 @@ jobs:
           name: bondlink-debug-apk
           path: dist
 
+      - name: Download Linux gateway artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bondlink-gateway-linux-x86_64
+          path: dist
+
       - name: Create GitHub Pre-release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -143,11 +193,15 @@ jobs:
         shell: bash
         run: |
           mv dist/app-debug.apk "dist/bondlink-${TAG}-debug.apk"
+          mv dist/bondlink-gateway "dist/bondlink-gateway-${TAG}-linux-x86_64"
           sha256sum "dist/bondlink-${TAG}-debug.apk" > "dist/bondlink-${TAG}-debug.apk.sha256"
+          sha256sum "dist/bondlink-gateway-${TAG}-linux-x86_64" > "dist/bondlink-gateway-${TAG}-linux-x86_64.sha256"
           gh release create "$TAG" \
             "dist/bondlink-${TAG}-debug.apk" \
             "dist/bondlink-${TAG}-debug.apk.sha256" \
+            "dist/bondlink-gateway-${TAG}-linux-x86_64" \
+            "dist/bondlink-gateway-${TAG}-linux-x86_64.sha256" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "BondLink $TAG (Debug Build)" \
-            --notes "Automated debug APK build for $TAG. Check the repository README for honest current feature status and release gates." \
+            --title "BondLink $TAG (Pre-cloud Debug Build)" \
+            --notes "Automated debug APK and Stage 4a Linux echo gateway binary for $TAG. Check README.md for honest feature status and pending VPS/VPN release gates." \
             --prerelease

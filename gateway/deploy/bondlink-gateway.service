@@ -1,0 +1,36 @@
+[Unit]
+Description=BondLink Stage 4a UDP Echo/Health Probe Gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/bondlink/gateway.env
+ExecStart=/usr/local/bin/bondlink-gateway
+Restart=on-failure
+RestartSec=3
+
+# Least-privilege sandboxing (echo responder requires no root or CAP_NET_ADMIN yet)
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+MemoryMax=64M
+TasksMax=16
+
+[Install]
+WantedBy=multi-user.target

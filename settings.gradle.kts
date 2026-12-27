@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "BondLink"
-include(":app", ":core", ":connectivity")
+include(":app", ":core", ":connectivity", ":vpn", ":transport")
