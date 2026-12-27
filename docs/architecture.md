@@ -27,21 +27,16 @@ Linux VPS gateway
 Android does not provide a general-purpose API that automatically merges Wi-Fi and cellular into one faster connection. The app can discover networks and bind individual sockets to them. The remote gateway must coordinate the paths and reconstruct packet order.
 
 ## Android modules
-- `app`: Compose UI, settings and navigation.
-- `connectivity`: network discovery, path callbacks, probes and policy.
-- `vpn`: VPN consent, service lifecycle, TUN creation and packet pump.
-- `transport`: framing, session protocol and per-path sockets.
-- `core`: shared models, state machine, metrics.
-- `native`: Rust engine via JNI only when justified.
+- `app`: 4-tab Jetpack Compose UI (`Status`, `Paths`, `Policy`, `Cloud`), theme, and lifecycle wiring.
+- `core`: pure Kotlin JVM models, policy engine, VPN lifecycle reducer, echo probe codec, health tracker, failover controller, bounded event log, and reorder buffer foundation.
+- `connectivity`: passive `ConnectivityManager` callbacks, `NetworkCapabilities` mapper, and `UserPolicyStore`.
+- `vpn`: `VpnService.prepare()`, foreground service (`specialUse`), persistent notification, and isolated test TUN (**no default route**).
+- `transport`: `GatewayConfigStore`, `NetworkBoundUdpSocket` (`Network.bindSocket()`), and adaptive `PathProbeManager`.
+- `native`: Rust engine via JNI (deferred until Stage 3b/5).
 
-## Gateway modules
-- `listener`: UDP endpoint and session admission.
-- `crypto`: reviewed AEAD and key/session lifecycle.
-- `scheduler`: path selection and congestion signals.
-- `reorder`: bounded sequence/reassembly buffers.
-- `tun`: server TUN read/write.
-- `forwarding`: Linux routing/NAT configuration.
-- `observability`: metrics without logging payloads or secrets.
+## Gateway modules (`gateway/`)
+- **Current (Stage 4a echo/health probe responder — zero third-party deps):** `framing.rs` (byte-compatible with `:core` `EchoPacketCodec`), `rate_limit.rs` (bounded per-IP token bucket), `config.rs`, `main.rs`, plus `deploy/` (`systemd` hardened unit, `.env.example`, scoped firewall/rollback docs).
+- **Planned (Stage 3b/5 after crypto approval):** `listener`, `crypto` (reviewed Noise/AEAD), `scheduler`, `reorder`, `tun`, `forwarding`, `observability`.
 
 ## Data path
 1. Android VPN TUN emits an IP packet.
