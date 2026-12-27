@@ -4,6 +4,7 @@
 
 **Personal Android connectivity-resilience app for Wi-Fi + cellular failover and experimental multipath bonding via a self-hosted Linux Rust gateway.**
 
+[![Android CI & APK](https://github.com/layanmoyura/BondLink/actions/workflows/android-ci.yml/badge.svg)](https://github.com/layanmoyura/BondLink/actions/workflows/android-ci.yml)
 ![Status](https://img.shields.io/badge/status-Stage%201%20Monitor%20Only-0F4C5C?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-API%2026%E2%80%9335-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
@@ -103,6 +104,17 @@ Tracked in detail in [docs/implementation-plan.md](docs/implementation-plan.md) 
 No Android Studio is required — everything builds, tests, and installs from the command line.
 
 ---
+
+## Download APK from GitHub Actions (No Local Build)
+
+Every push to `main`, pull request, and manual run via **Actions → Android CI & APK → Run workflow** builds and uploads a downloadable debug APK:
+
+1. Open [Actions → Android CI & APK](https://github.com/layanmoyura/BondLink/actions/workflows/android-ci.yml).
+2. Click the latest green run.
+3. Under **Artifacts**, download **`bondlink-debug-apk`** and unzip `app-debug.apk`.
+4. Verify the SHA-256 checksum shown in the run's Job Summary (optional) and install via ADB or directly on your phone.
+
+Pushing a version tag (e.g., `git tag v0.1.0-alpha && git push origin v0.1.0-alpha`) automatically attaches the debug APK and its `.sha256` file to a GitHub Pre-release.
 
 ## Quick Start (Command Line)
 
