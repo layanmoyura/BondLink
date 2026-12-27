@@ -4,7 +4,7 @@
 
 **Personal Android connectivity-resilience app for Wi-Fi + cellular failover and experimental multipath bonding via a self-hosted Linux Rust gateway.**
 
-![Status](https://img.shields.io/badge/status-Stage%200%20Scaffold-0F4C5C?style=flat-square)
+![Status](https://img.shields.io/badge/status-Stage%201%20Monitor%20Only-0F4C5C?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-API%2026%E2%80%9335-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202024.10.01-4285F4?style=flat-square)
@@ -15,7 +15,7 @@
 
 > **Honest Status Notice — Not a Working VPN Yet**
 >
-> BondLink is currently at **Stage 0 (Development Scaffold)**. The Android Compose app builds cleanly from the command line and passes its JUnit smoke test, **but no VPN service, network callbacks, packet encryption, traffic forwarding, failover, or multipath bonding are implemented yet.**
+> BondLink is currently at **Stage 1 (Connectivity Monitor Only)**. The Android Compose app builds from the command line, passes unit tests, and monitors Wi-Fi/cellular networks passively with cellular opt-in defaulting to **OFF** — **but no VPN service, packet encryption, traffic forwarding, failover sockets, or multipath bonding are implemented yet.**
 >
 > Do not expect Internet traffic protection or bandwidth aggregation until the encrypted bidirectional tunnel, gateway TUN forwarding/NAT, and DNS/IPv4/IPv6 leak tests are implemented and verified.
 
@@ -79,7 +79,7 @@ Tracked in detail in [docs/implementation-plan.md](docs/implementation-plan.md) 
 | Stage | Milestone | Status |
 | :--- | :--- | :--- |
 | **0** | **Project & CLI environment** — JDK 17, Android SDK 35, Gradle 8.9 wrapper, Compose scaffold, smoke test | **CLI verified** *(physical device install pending)* |
-| **1** | **Connectivity dashboard** — `:core` & `:connectivity`, `NetworkCallback`, cellular opt-in (default OFF) | Planned |
+| **1** | **Connectivity dashboard** — `:core` & `:connectivity`, `NetworkCallback`, cellular opt-in (default OFF) | **CLI verified** *(physical device test & probe pending)* |
 | **2** | **VPN lifecycle** — `VpnService.prepare()`, foreground service, test TUN (**no default route**) | Planned |
 | **3a** | **Secure tunnel design review** — WireGuard vs. custom multipath UDP + reviewed AEAD | Planned |
 | **3b** | **Single-path encrypted tunnel & Rust gateway** — TUN pump, NAT, DNS/IPv6 leak tests | Planned |
@@ -121,7 +121,7 @@ export ANDROID_HOME="$HOME/Android/Sdk"
 export ANDROID_SDK_ROOT="$HOME/Android/Sdk"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
 
-./gradlew :app:assembleDebug :app:testDebugUnitTest
+./gradlew :core:test :connectivity:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug
 ```
 
 ### Install on a Physical Device
@@ -140,7 +140,9 @@ adb shell monkey -p com.bondlink 1
 
 ```text
 BondLink/
-├── app/                     # Jetpack Compose Android app (Stage 0 scaffold)
+├── app/                     # Jetpack Compose Android app (Stage 1 dashboard)
+├── core/                    # Pure Kotlin models, policy engine, state reducer & unit tests
+├── connectivity/            # ConnectivityManager callbacks & UserPolicyStore
 ├── gradle/                  # Version catalog (libs.versions.toml) & Gradle wrapper
 ├── docs/
 │   ├── requirements.md      # Functional, non-functional & security requirements

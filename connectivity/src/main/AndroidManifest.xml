@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Normal install-time permission required for ConnectivityManager callbacks. -->
+    <!-- Deliberately NO location, phone-state, INTERNET, or VPN permissions here. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+</manifest>

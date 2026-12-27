@@ -9,12 +9,14 @@
 **Done when:** clean CLI build and install are repeatable. *(CLI build and unit test verified; physical-device install still pending.)*
 
 ## Stage 1 — connectivity dashboard
-- Implement network callback registration/unregistration.
-- Display Wi-Fi/cellular availability, internet capability and validation.
-- Add user preference to permit cellular use.
-- Add safe reachability probes to a controlled test endpoint.
+- [x] Implement network callback registration/unregistration (`:connectivity` `ConnectivityMonitor`, passive callbacks, safe unregister on `onStop`).
+- [x] Display Wi-Fi/cellular availability, internet capability, validation, metered flag, and policy-selected path preview (`:core` + `:app` Compose dashboard).
+- [x] Add user preference to permit cellular use, persisted in `SharedPreferences` and defaulting to **OFF**.
+- [x] Add unit tests for path classification, policy selection, and callback state transitions (`:core`: 13 tests passing).
+- [ ] Add safe reachability probes to a controlled test endpoint (deferred until Stage 4 / controlled BondLink echo endpoint exists).
+- [ ] Verify Wi-Fi/mobile data toggles on a physical Android device.
 
-**Done when:** changes to Wi-Fi/mobile data are reflected correctly.
+**Done when:** changes to Wi-Fi/mobile data are reflected correctly on device. *(CLI build and unit tests verified; physical-device test and controlled echo probe pending.)*
 
 ## Stage 2 — VPN lifecycle
 - Implement VPN permission request.
