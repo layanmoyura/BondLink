@@ -1,0 +1,33 @@
+# Gradle & Android build outputs
+.gradle/
+build/
+**/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Machine-local SDK config (do not commit paths)
+local.properties
+
+# Secrets & signing
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+.env
+.env.*
+secrets.*
+
+# Rust (later gateway/native stages)
+target/
+
+# IDE / OS noise
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*~

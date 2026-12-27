@@ -1,12 +1,12 @@
 # Implementation plan
 
 ## Stage 0 — project and CLI environment
-- Set up Antigravity workspace and read `AGENTS.md`.
-- Install JDK, Android command-line SDK tools, Gradle, platform-tools.
-- Build a blank Compose app from command line.
-- Install to a real Android phone with ADB.
+- [x] Set up Antigravity workspace and read `AGENTS.md`.
+- [x] Install JDK 17 (Temurin 17.0.21.1), Android command-line SDK tools (`platform-tools`, `platforms;android-35`, `build-tools;35.0.0`, plus AGP 8.7.2's default `build-tools;34.0.0`), and Gradle 8.9 wrapper in user-space.
+- [x] Build a blank Compose app (`com.bondlink`, `minSdk = 26`, `compileSdk = targetSdk = 35`) and run unit smoke test from command line.
+- [ ] Install and launch on a real Android phone with ADB (pending connected device).
 
-**Done when:** clean CLI build and install are repeatable.
+**Done when:** clean CLI build and install are repeatable. *(CLI build and unit test verified; physical-device install still pending.)*
 
 ## Stage 1 — connectivity dashboard
 - Implement network callback registration/unregistration.

@@ -2,6 +2,43 @@
 
 Antigravity is the editor/agent environment. Android Studio is optional. The Android SDK command-line tools and build toolchain are still required.
 
+## Linux (Ubuntu) prerequisites
+Install without requiring `sudo` (user-space):
+- **JDK 17** (e.g., Eclipse Temurin 17 under `$HOME/.local/jdks/jdk-17`).
+- **Android SDK Command-line Tools** under `$HOME/Android/Sdk/cmdline-tools/latest/bin`.
+- **Android SDK Platform 35** (`platforms;android-35`).
+- **Android SDK Build-Tools 35.0.0** (`build-tools;35.0.0`). *(Note: AGP 8.7.2 also auto-installs its default `build-tools;34.0.0` on first build if `buildToolsVersion` is not pinned explicitly.)*
+- **Android Platform-Tools** (`platform-tools`, provides `adb`).
+- **Gradle wrapper** (`./gradlew`, committed in the repo, pinned to Gradle 8.9 for AGP 8.7.2).
+
+Export environment variables (add to `~/.bashrc` for persistence):
+```bash
+export JAVA_HOME="$HOME/.local/jdks/jdk-17"
+export ANDROID_HOME="$HOME/Android/Sdk"
+export ANDROID_SDK_ROOT="$HOME/Android/Sdk"
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+```
+
+Accept licenses and install SDK packages:
+```bash
+yes | sdkmanager --licenses
+sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+```
+
+Build and run unit tests:
+```bash
+./gradlew --version
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
+```
+
+Install to a connected Android phone:
+```bash
+adb devices
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell monkey -p com.bondlink 1
+```
+
 ## Windows prerequisites
 Install:
 - JDK 17 (set `JAVA_HOME`).
